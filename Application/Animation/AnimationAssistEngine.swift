@@ -3,7 +3,7 @@ import Combine
 import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
-import AVFoundation
+@preconcurrency import AVFoundation
 import UIKit
 
 public enum AnimationPlaybackMode: String, Codable, CaseIterable, Identifiable, Sendable {
@@ -55,9 +55,10 @@ public final class AnimationAssistEngine: ObservableObject {
         guard frames.count > 1 else { return }
         isPlaying = true
         let interval = 1.0 / max(1.0, fps)
-        playbackTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.advanceFrame(document: document)
+        playbackTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self, weak document] _ in
+            Task { @MainActor [weak self, weak document] in
+                guard let self, let document else { return }
+                self.advanceFrame(document: document)
             }
         }
     }

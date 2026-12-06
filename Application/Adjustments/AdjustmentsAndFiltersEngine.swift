@@ -72,7 +72,7 @@ public final class AdjustmentsAndFiltersEngine {
         let outputImage: CIImage
         switch kind {
         case .hsb:
-            let hueFilter = CIFilter.hueAdjustment()
+            let hueFilter = CIFilter.hueAdjust()
             hueFilter.inputImage = inputImage
             hueFilter.angle = params.hueShift * .pi
             let colorCtrl = CIFilter.colorControls()
