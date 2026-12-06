@@ -46,10 +46,7 @@ public struct BrushStudioView: View {
         NavigationStack {
             HStack(spacing: 0) {
                 // Left: 12 Studio Categories
-                List(StudioSection.allCases, selection: Binding(
-                    get: { activeSection },
-                    set: { if let v = $0 { activeSection = v } }
-                )) { section in
+                List(StudioSection.allCases) { section in
                     HStack {
                         Text(section.rawValue)
                             .font(.subheadline)

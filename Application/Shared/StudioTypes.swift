@@ -215,7 +215,7 @@ public struct DeviceCapabilityBudget: Sendable {
         self.maxTextureDimension = maxTextureDimension
     }
 
-    private static func detectMaxTextureDimension() -> Int {
+    public static func detectMaxTextureDimension() -> Int {
         #if canImport(Metal)
         if MTLCreateSystemDefaultDevice() != nil {
             // Apple A12+ / M-series GPUs support 16384x16384 2D textures.

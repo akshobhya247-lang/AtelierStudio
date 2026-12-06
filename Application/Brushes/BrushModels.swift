@@ -345,7 +345,7 @@ public final class BrushLibraryModel: ObservableObject {
         }
     }
 
-    public static let defaultBrushes: [BrushDefinition] = [
+    nonisolated public static let defaultBrushes: [BrushDefinition] = [
         BrushDefinition(name: "2B Sketch Pencil", notes: "Loose gesture sketching pencil.", category: .sketching, spacing: 0.05, streamline: 0.12, shapeKind: .textured, hardness: 0.62, grainScale: 0.85, grainDepth: 0.52, flow: 0.85, pressureSizeResponse: 0.55, pressureOpacityResponse: 0.65, tiltSizeResponse: 0.85, defaultSizePx: 14),
         BrushDefinition(name: "HB Graphite Pencil", notes: "Balanced graphite pencil with tooth.", category: .graphite, spacing: 0.05, streamline: 0.15, shapeKind: .textured, hardness: 0.68, grainScale: 0.9, grainDepth: 0.60, flow: 0.88, pressureSizeResponse: 0.55, pressureOpacityResponse: 0.65, tiltSizeResponse: 0.85, defaultSizePx: 14),
         BrushDefinition(name: "6B Soft Charcoal", notes: "Velvety charcoal stick sensitive to tilt.", category: .charcoal, spacing: 0.06, jitter: 0.08, streamline: 0.10, shapeKind: .textured, hardness: 0.42, grainScale: 1.5, grainDepth: 0.82, flow: 0.80, pressureSizeResponse: 0.70, pressureOpacityResponse: 0.75, tiltSizeResponse: 0.95, defaultSizePx: 42),
