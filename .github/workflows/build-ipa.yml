@@ -1,0 +1,74 @@
+name: Build iPadOS IPA & Run Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build AtelierStudio (.ipa) & XCTest
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          xcodebuild -version
+
+      - name: Validate Project Structure
+        run: python3 Scripts/validate_project.py
+
+      - name: Run Unit Tests on iPad Simulator
+        run: |
+          SIM_DEST="platform=iOS Simulator,OS=latest,name=iPad Pro 13-inch (M4)"
+          if ! xcrun simctl list devices available | grep -q "iPad Pro 13-inch (M4)"; then
+            SIM_ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ipads=[x['udid'] for k,v in d.items() if 'iOS' in k for x in v if 'iPad' in x['name'] and x['isAvailable']]; print(ipads[0] if ipads else '')")
+            if [ -n "$SIM_ID" ]; then
+              SIM_DEST="platform=iOS Simulator,id=$SIM_ID"
+            fi
+          fi
+          xcodebuild test \
+            -project AtelierStudio.xcodeproj \
+            -scheme AtelierStudio \
+            -destination "$SIM_DEST" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build Unsigned iPadOS App Bundle
+        run: |
+          xcodebuild build \
+            -project AtelierStudio.xcodeproj \
+            -scheme AtelierStudio \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package AtelierStudio.ipa
+        run: |
+          mkdir -p build/ipa/Payload
+          APP_PATH=$(find build/DerivedData -name "AtelierStudio.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "ERROR: AtelierStudio.app was not produced"
+            exit 1
+          fi
+          cp -R "$APP_PATH" build/ipa/Payload/AtelierStudio.app
+          cd build/ipa
+          zip -qry ../AtelierStudio.ipa Payload
+          cd ../..
+          ls -lh build/AtelierStudio.ipa
+
+      - name: Upload AtelierStudio.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AtelierStudio-iPadOS-IPA
+          path: build/AtelierStudio.ipa
+          retention-days: 30
