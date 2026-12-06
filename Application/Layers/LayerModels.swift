@@ -117,9 +117,10 @@ public final class LayerStackModel: ObservableObject {
             self.activeLayerID = initial.id
             self.selectedLayerIDs = [initial.id]
         } else {
+            let resolvedActiveID = activeLayerID ?? layers.last?.id
             self.layers = layers
-            self.activeLayerID = activeLayerID ?? layers.last?.id
-            self.selectedLayerIDs = self.activeLayerID.map { [$0] } ?? []
+            self.activeLayerID = resolvedActiveID
+            self.selectedLayerIDs = resolvedActiveID.map { [$0] } ?? []
         }
     }
 

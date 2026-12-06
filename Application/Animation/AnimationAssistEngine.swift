@@ -266,7 +266,7 @@ public final class AnimationAssistEngine: ObservableObject {
         }
     }
 
-    static func pixelBuffer(from image: CGImage, width: Int, height: Int) -> CVPixelBuffer? {
+    nonisolated static func pixelBuffer(from image: CGImage, width: Int, height: Int) -> CVPixelBuffer? {
         var pb: CVPixelBuffer?
         let status = CVPixelBufferCreate(
             kCFAllocatorDefault,
